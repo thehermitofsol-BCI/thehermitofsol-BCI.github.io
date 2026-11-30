@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ssee.litert.npu",
+      "sha256_cert_fingerprints": [
+        "79:FF:AA:23:4E:EC:A1:B1:FB:14:89:49:7E:28:DE:5C:CB:83:DF:32:81:43:F6:42:71:2D:E0:99:31:49:F1:5C"
+      ]
+    }
+  }
+]

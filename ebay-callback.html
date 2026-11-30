@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SSEE OAuth Callback</title>
+  <style>
+    body{font-family:sans-serif;background:#0d1117;color:#e6edf3;padding:24px;max-width:560px;margin:0 auto;line-height:1.5}
+    .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 24px;margin:10px 8px 0 0;border-radius:10px;text-decoration:none;font-weight:600;font-size:16px}
+    .primary{background:#2ea043;color:#ffffff}
+    .secondary{background:#21262d;color:#e6edf3;border:1px solid #30363d}
+  </style>
+</head>
+<body>
+  <h2 id="title">Returning to SSEE…</h2>
+  <p id="status">Completing eBay OAuth handoff back to your Android device.</p>
+  <p>
+    <a id="ssee-return-btn" class="btn primary" href="ssee://ebay-callback">Return to SSEE</a>
+    <a id="ssee-intent-btn" class="btn secondary" href="ssee://ebay-callback">Open SSEE App (Android Intent)</a>
+  </p>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search || "");
+      var code = params.get("code") || "";
+      var state = params.get("state") || "";
+      var err = params.get("error") || "";
+      var returnBtn = document.getElementById("ssee-return-btn");
+      var intentBtn = document.getElementById("ssee-intent-btn");
+      var statusEl = document.getElementById("status");
+      var titleEl = document.getElementById("title");
+
+      if (code) {
+        var qs = "?code=" + encodeURIComponent(code) + (state ? "&state=" + encodeURIComponent(state) : "");
+        var deepLink = "ssee://ebay-callback" + qs;
+        var intentLink = "intent://ebay-callback" + qs + "#Intent;scheme=ssee;package=com.ssee.litert.npu;end";
+        returnBtn.setAttribute("href", deepLink);
+        intentBtn.setAttribute("href", intentLink);
+        try { window.location.replace(deepLink); } catch (_) {}
+      } else if (err) {
+        var errQs = "?error=" + encodeURIComponent(err);
+        var errDeep = "ssee://ebay-callback" + errQs;
+        var errIntent = "intent://ebay-callback" + errQs + "#Intent;scheme=ssee;package=com.ssee.litert.npu;end";
+        titleEl.textContent = "Authorization Not Completed";
+        statusEl.textContent = "eBay returned: " + err + ". Tap below to return to SSEE.";
+        returnBtn.setAttribute("href", errDeep);
+        intentBtn.setAttribute("href", errIntent);
+      } else {
+        statusEl.textContent = "Ready. Open SSEE to begin eBay authorization.";
+      }
+    })();
+  </script>
+</body>
+</html>
