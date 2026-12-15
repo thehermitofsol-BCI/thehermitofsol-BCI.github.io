@@ -6,15 +6,31 @@
   <title>SSEE Privacy Policy</title>
   <style>
     body{font-family:sans-serif;background:#0d1117;color:#e6edf3;padding:24px;max-width:640px;margin:0 auto;line-height:1.6}
+    h1{font-size:1.5rem;margin-bottom:0.75rem}
+    h2{font-size:1.15rem;margin-top:1.5rem;margin-bottom:0.5rem;color:#f0f6fc}
+    code{background:#161b22;padding:2px 6px;border-radius:4px}
+    a{color:#58a6ff}
   </style>
 </head>
 <body>
   <h1>Sol Savage Enterprise Entity (SSEE) Privacy Policy</h1>
-  <p>SSEE processes visual inspection, text extraction, and catalog matching locally on the operator's edge device.</p>
+  <p>Sol Savage Enterprise Entity (SSEE) operates edge-assisted visual inspection, text extraction, and catalog matching workflows for marketplace resale and consignment intake.</p>
+
+  <h2>1. Operator &amp; Marketplace Integrations (eBay &amp; Connected Platforms)</h2>
   <ul>
-    <li>OAuth credentials and refresh tokens are stored exclusively in owner-only app-private device storage (<code>0600</code>).</li>
-    <li>Marketplace API calls occur only when explicitly initiated by the authenticated operator (for example, comp lookups or approved listing publication).</li>
-    <li>This static redirect host runs 100% client-side in your browser, logs no query parameters, uses no cookies or analytics, and does not sell or share personal data with third parties.</li>
+    <li>Operator OAuth credentials and refresh tokens are stored exclusively in owner-only app-private device storage (<code>0600</code>).</li>
+    <li>Marketplace API calls occur only when explicitly initiated or approved by the authenticated operator (such as comp lookups or approved listing publication).</li>
+    <li>OAuth callback redirect pages run client-side in the browser and do not use tracking cookies, third-party analytics, or ad networks.</li>
   </ul>
+
+  <h2>2. Google Sign-In &amp; Consignment Photo Intake</h2>
+  <ul>
+    <li><strong>Information Collected:</strong> When consignors authenticate using Google Sign-In on our consignment intake page, SSEE receives their verified Google email address and basic profile identifier (<code>openid</code>, <code>email</code>, <code>profile</code>) solely to verify identity, prevent unauthorized uploads, and associate submitted photos with the correct consignor.</li>
+    <li><strong>Storage &amp; Processing:</strong> Submitted item photographs and uploader email metadata are transmitted securely to SSEE's private Google Drive intake folder and processed across SSEE's cataloging systems solely to evaluate, catalog, and list consigned items on the consignor's behalf.</li>
+    <li><strong>Google User Data Limited Use:</strong> SSEE does not sell, rent, or share Google account information or uploaded consignment images with third-party advertisers, data brokers, or unrelated services.</li>
+  </ul>
+
+  <h2>3. Data Retention &amp; Deletion Requests</h2>
+  <p>Uploaded consignment images and associated Google Sign-In metadata are retained only as long as needed to evaluate, list, or settle consigned inventory. Consignors may request deletion of their uploaded photos or account records at any time by emailing <a href="mailto:[Insert Contact Email]">[Insert Contact Email]</a>.</p>
 </body>
 </html>
