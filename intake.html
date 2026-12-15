@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SSEE Consignment Intake Portal</title>
+  <link rel="icon" type="image/png" href="/ssee_logo.png">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#238636;--green-hover:#2ea043;--blue:#58a6ff;--danger:#f85149}
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);padding:20px;max-width:600px;margin:0 auto;line-height:1.5}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+    header img{width:42px;height:42px;border-radius:10px;flex-shrink:0}
+    h1{font-size:1.4rem;margin:0}
+    .sub{color:var(--muted);font-size:.9rem;margin-bottom:20px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
+    label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 6px;color:#c9d1d9}
+    label:first-of-type{margin-top:0}
+    input[type="text"],input[type="number"],select,textarea{width:100%;background:#0d1117;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:1rem}
+    textarea{min-height:76px;resize:vertical}
+    .file-box{border:1px dashed var(--border);border-radius:10px;padding:16px;text-align:center;background:#0d1117;cursor:pointer}
+    .file-box input{display:none}
+    .previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:12px}
+    .previews img{width:100%;height:84px;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
+    button{width:100%;background:var(--green);color:#fff;border:none;border-radius:8px;padding:12px 16px;font-size:1rem;font-weight:600;cursor:pointer;margin-top:16px}
+    button:hover:not(:disabled){background:var(--green-hover)}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    .pill{display:inline-flex;align-items:center;gap:8px;background:#0d1117;border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:.85rem}
+    .status{margin-top:14px;padding:12px;border-radius:8px;font-size:.9rem;display:none}
+    .status.ok{display:block;background:rgba(35,134,54,.15);border:1px solid var(--green);color:#7ee787}
+    .status.err{display:block;background:rgba(248,81,73,.15);border:1px solid var(--danger);color:#ffa198}
+    .status.info{display:block;background:rgba(88,166,255,.12);border:1px solid var(--blue);color:#a5d6ff}
+    footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--border);font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+    a{color:var(--blue);text-decoration:none}
+  </style>
+</head>
+<body>
+  <header>
+    <img src="/ssee_logo.png" alt="SSEE Logo">
+    <h1>SSEE Consignment Intake</h1>
+  </header>
+  <div class="sub">Full-resolution photo &amp; item manifest uploader</div>
+
+  <div class="card" id="authCard">
+    <div id="signedOutView">
+      <p style="margin:0 0 12px;font-size:.95rem">Sign in with your authorized Google account to submit consignment items.</p>
+      <button type="button" id="signInBtn">Sign in with Google</button>
+    </div>
+    <div id="signedInView" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="pill" id="userBadge">Signed in</span>
+        <a href="#" id="signOutLink" style="font-size:.85rem">Sign out</a>
+      </div>
+    </div>
+  </div>
+
+  <form class="card" id="intakeForm" style="display:none">
+    <label for="partnerId">Partner / Consignor ID</label>
+    <input type="text" id="partnerId" required placeholder="e.g. partner_01" autocomplete="username">
+
+    <label for="itemTitle">Item Title / Brand &amp; Model</label>
+    <input type="text" id="itemTitle" required placeholder="e.g. Sony WH-1000XM5 Headphones">
+
+    <label for="condition">Condition</label>
+    <select id="condition" required>
+      <option value="NEW">New / Sealed</option>
+      <option value="OPEN_BOX">Open Box / Like New</option>
+      <option value="USED_GOOD" selected>Used - Good</option>
+      <option value="USED_FAIR">Used - Fair / Wear</option>
+      <option value="FOR_PARTS">For Parts / Untested</option>
+    </select>
+
+    <label for="targetPrice">Target Ask Price (USD, optional)</label>
+    <input type="number" id="targetPrice" step="0.01" min="0" placeholder="0.00">
+
+    <label for="notes">Serial Numbers, Defects &amp; Notes</label>
+    <textarea id="notes" placeholder="Include serial/model numbers, included accessories, or known flaws..."></textarea>
+
+    <label>Full-Resolution Item Photos (Front, Back, Label/Serial, Flaws)</label>
+    <label class="file-box" for="photoInput">
+      <div>Tap to take photos or select from gallery</div>
+      <div style="font-size:.8rem;color:var(--muted);margin-top:4px">Original resolution preserved (JPEG/PNG/WebP/HEIC)</div>
+      <input type="file" id="photoInput" accept="image/*" multiple required>
+    </label>
+    <div class="previews" id="previews"></div>
+
+    <button type="submit" id="submitBtn">Upload Batch to SSEE Intake</button>
+    <div class="status" id="statusBox"></div>
+  </form>
+
+  <footer>
+    <a href="/">&larr; SSEE Home</a>
+    <div><a href="/privacy.html">Privacy</a> &middot; <a href="/terms.html">Terms</a></div>
+  </footer>
+
+  <script>
+    const CONFIG = {
+      CLIENT_ID: "449906069889-9godcj7fpfg1vtehe02v9skc29bo08b6.apps.googleusercontent.com",
+      CONSIGNMENT_ROOT_FOLDER_ID: "https://drive.google.com/drive/folders/1Sn3-RblP6SRZfl1kDnTaDDQHl3ZjspGP",
+      SCOPES: "openid email profile https://www.googleapis.com/auth/drive.file"
+    };
+
+    let tokenClient = null;
+    let accessToken = null;
+    let userEmail = "";
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(type, msg) {
+      const box = $("statusBox");
+      box.className = "status " + type;
+      box.textContent = msg;
+    }
+
+    window.onload = () => {
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CONFIG.CLIENT_ID,
+        scope: CONFIG.SCOPES,
+        callback: async (resp) => {
+          if (resp.error) {
+            setStatus("err", "Auth error: " + resp.error);
+            return;
+          }
+          accessToken = resp.access_token;
+          await loadUserProfile();
+          $("signedOutView").style.display = "none";
+          $("signedInView").style.display = "block";
+          $("intakeForm").style.display = "block";
+        }
+      });
+
+      $("signInBtn").onclick = () => tokenClient.requestAccessToken({ prompt: "consent" });
+      $("signOutLink").onclick = (e) => {
+        e.preventDefault();
+        if (accessToken) google.accounts.oauth2.revoke(accessToken, () => {});
+        accessToken = null;
+        $("signedOutView").style.display = "block";
+        $("signedInView").style.display = "none";
+        $("intakeForm").style.display = "none";
+      };
+    };
+
+    async function loadUserProfile() {
+      const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+        headers: { Authorization: "Bearer " + accessToken }
+      });
+      if (res.ok) {
+        const info = await res.json();
+        userEmail = info.email || "";
+        $("userBadge").textContent = userEmail || "Authenticated";
+        if (!$("partnerId").value && userEmail) {
+          $("partnerId").value = userEmail.split("@")[0].replace(/[^a-zA-Z0-9_-]/g, "_").toLowerCase();
+        }
+      }
+    }
+
+    $("photoInput").onchange = () => {
+      const box = $("previews");
+      box.innerHTML = "";
+      Array.from($("photoInput").files).forEach((file) => {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        box.appendChild(img);
+      });
+    };
+
+    async function findOrCreateFolder(name, parentId) {
+      const q = encodeURIComponent(`name='${name.replace(/'/g, "\\'")}' and '${parentId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+        headers: { Authorization: "Bearer " + accessToken }
+      });
+      const searchData = await searchRes.json();
+      if (searchData.files && searchData.files.length > 0) {
+        return searchData.files[0].id;
+      }
+      const createRes = await fetch("https://www.googleapis.com/drive/v3/files", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + accessToken,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name,
+          mimeType: "application/vnd.google-apps.folder",
+          parents: [parentId]
+        })
+      });
+      if (!createRes.ok) throw new Error("Failed to create folder: " + name);
+      const created = await createRes.json();
+      return created.id;
+    }
+
+    async function uploadMultipart(metadata, blob, mimeType) {
+      const boundary = "ssee_batch_" + Date.now();
+      const head = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n`;
+      const tail = `\r\n--${boundary}--`;
+      const body = new Blob([head, blob, tail], { type: `multipart/related; boundary=${boundary}` });
+
+      const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + accessToken },
+        body
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Upload failed (${res.status}): ${errText}`);
+      }
+      return res.json();
+    }
+
+    $("intakeForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!accessToken) return setStatus("err", "Please sign in with Google first.");
+
+      const files = Array.from($("photoInput").files);
+      if (!files.length) return setStatus("err", "Select at least one photo.");
+
+      const btn = $("submitBtn");
+      btn.disabled = true;
+
+      try {
+        const partnerId = $("partnerId").value.trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+        const batchId = "BATCH-" + new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14);
+
+        setStatus("info", `Preparing gdrive:ssee/consignment/${partnerId}/${batchId}...`);
+        const partnerFolderId = await findOrCreateFolder(partnerId, CONFIG.CONSIGNMENT_ROOT_FOLDER_ID);
+        const batchFolderId = await findOrCreateFolder(batchId, partnerFolderId);
+
+        const uploadedFiles = [];
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+          const cleanName = `${String(i + 1).padStart(2, "0")}_${f.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+          setStatus("info", `Uploading photo ${i + 1} of ${files.length}...`);
+          const up = await uploadMultipart(
+            { name: cleanName, parents: [batchFolderId] },
+            f,
+            f.type || (ext === "png" ? "image/png" : "image/jpeg")
+          );
+          uploadedFiles.push({ index: i + 1, filename: up.name, drive_file_id: up.id, size_bytes: f.size });
+        }
+
+        setStatus("info", "Writing intake_manifest.json...");
+        const manifest = {
+          schema_version: "ssee.consignment.intake.v1",
+          batch_id: batchId,
+          partner_id: partnerId,
+          submitted_by_email: userEmail,
+          submitted_at_utc: new Date().toISOString(),
+          provenance: "partner_upload",
+          item: {
+            title: $("itemTitle").value.trim(),
+            condition: $("condition").value,
+            target_ask_usd: $("targetPrice").value ? parseFloat($("targetPrice").value) : null,
+            notes: $("notes").value.trim()
+          },
+          photos: uploadedFiles
+        };
+
+        await uploadMultipart(
+          { name: "intake_manifest.json", parents: [batchFolderId] },
+          new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" }),
+          "application/json"
+        );
+
+        setStatus("ok", `Batch ${batchId} uploaded (${uploadedFiles.length} photos + manifest). Ready for Node 1 ingestion.`);
+        $("intakeForm").reset();
+        $("previews").innerHTML = "";
+      } catch (err) {
+        setStatus("err", err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>
