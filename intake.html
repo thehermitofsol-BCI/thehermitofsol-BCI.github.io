@@ -17,16 +17,21 @@
     .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
     label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 6px;color:#c9d1d9}
     label:first-of-type{margin-top:0}
+    .opt{color:var(--muted);font-weight:400;font-size:.8rem}
     input[type="text"],input[type="number"],select,textarea{width:100%;background:#0d1117;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:1rem}
     textarea{min-height:76px;resize:vertical}
-    .file-box{border:1px dashed var(--border);border-radius:10px;padding:16px;text-align:center;background:#0d1117;cursor:pointer}
+    .file-box{border:1px dashed var(--border);border-radius:10px;padding:18px;text-align:center;background:#0d1117;cursor:pointer}
     .file-box input{display:none}
     .previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:12px}
     .previews img{width:100%;height:84px;object-fit:cover;border-radius:6px;border:1px solid var(--border)}
+    details.optional-details{margin-top:16px;border-top:1px solid var(--border);padding-top:14px}
+    details.optional-details summary{cursor:pointer;font-size:.9rem;font-weight:600;color:var(--blue);list-style:none}
+    details.optional-details summary::-webkit-details-marker{display:none}
     button{width:100%;background:var(--green);color:#fff;border:none;border-radius:8px;padding:12px 16px;font-size:1rem;font-weight:600;cursor:pointer;margin-top:16px}
     button:hover:not(:disabled){background:var(--green-hover)}
     button:disabled{opacity:.5;cursor:not-allowed}
-    .pill{display:inline-flex;align-items:center;gap:8px;background:#0d1117;border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:.85rem}
+    .pill{display:inline-flex;align-items:center;gap:8px;background:#0d1117;border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:.82rem}
+    .id-tag{color:#7ee787;font-family:monospace;font-weight:600}
     .status{margin-top:14px;padding:12px;border-radius:8px;font-size:.9rem;display:none}
     .status.ok{display:block;background:rgba(35,134,54,.15);border:1px solid var(--green);color:#7ee787}
     .status.err{display:block;background:rgba(248,81,73,.15);border:1px solid var(--danger);color:#ffa198}
@@ -40,7 +45,7 @@
     <img src="/ssee_logo.png" alt="SSEE Logo">
     <h1>SSEE Consignment Intake</h1>
   </header>
-  <div class="sub">Full-resolution photo &amp; item manifest uploader</div>
+  <div class="sub">Drop photos and submit right away, or fill optional details below</div>
 
   <div class="card" id="authCard">
     <div id="signedOutView">
@@ -49,34 +54,16 @@
     </div>
     <div id="signedInView" style="display:none">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <span class="pill" id="userBadge">Signed in</span>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span class="pill" id="userBadge">Signed in</span>
+          <span class="pill">Consignor ID: <span class="id-tag" id="partnerBadge">allocating...</span></span>
+        </div>
         <a href="#" id="signOutLink" style="font-size:.85rem">Sign out</a>
       </div>
     </div>
   </div>
 
   <form class="card" id="intakeForm" style="display:none">
-    <label for="partnerId">Partner / Consignor ID</label>
-    <input type="text" id="partnerId" required placeholder="e.g. partner_01" autocomplete="username">
-
-    <label for="itemTitle">Item Title / Brand &amp; Model</label>
-    <input type="text" id="itemTitle" required placeholder="e.g. Sony WH-1000XM5 Headphones">
-
-    <label for="condition">Condition</label>
-    <select id="condition" required>
-      <option value="NEW">New / Sealed</option>
-      <option value="OPEN_BOX">Open Box / Like New</option>
-      <option value="USED_GOOD" selected>Used - Good</option>
-      <option value="USED_FAIR">Used - Fair / Wear</option>
-      <option value="FOR_PARTS">For Parts / Untested</option>
-    </select>
-
-    <label for="targetPrice">Target Ask Price (USD, optional)</label>
-    <input type="number" id="targetPrice" step="0.01" min="0" placeholder="0.00">
-
-    <label for="notes">Serial Numbers, Defects &amp; Notes</label>
-    <textarea id="notes" placeholder="Include serial/model numbers, included accessories, or known flaws..."></textarea>
-
     <label>Full-Resolution Item Photos (Front, Back, Label/Serial, Flaws)</label>
     <label class="file-box" for="photoInput">
       <div>Tap to take photos or select from gallery</div>
@@ -84,6 +71,39 @@
       <input type="file" id="photoInput" accept="image/*" multiple required>
     </label>
     <div class="previews" id="previews"></div>
+
+    <details class="optional-details" open>
+      <summary>Optional Item Details &amp; Minimum Price (expand/collapse)</summary>
+
+      <label for="brandStatus">Brand Identification <span class="opt">(optional)</span></label>
+      <select id="brandStatus">
+        <option value="UNKNOWN" selected>Brand Unknown / Unbranded</option>
+        <option value="KNOWN">Brand Known</option>
+      </select>
+
+      <div id="brandKnownGroup" style="display:none">
+        <label for="brandName">Brand / Manufacturer <span class="opt">(optional)</span></label>
+        <input type="text" id="brandName" placeholder="e.g. Sony, Milwaukee, Lego, Coach">
+      </div>
+
+      <label for="itemTitle" id="itemTitleLabel">Item Description / Type <span class="opt">(optional)</span></label>
+      <input type="text" id="itemTitle" placeholder="e.g. Vintage Brass Articulated Desk Lamp">
+
+      <label for="condition">Condition <span class="opt">(optional)</span></label>
+      <select id="condition">
+        <option value="USED_GOOD" selected>Used - Good</option>
+        <option value="NEW">New / Sealed</option>
+        <option value="OPEN_BOX">Open Box / Like New</option>
+        <option value="USED_FAIR">Used - Fair / Wear</option>
+        <option value="FOR_PARTS">For Parts / Untested</option>
+      </select>
+
+      <label for="minPrice">Minimum Target Price (USD) <span class="opt">(optional)</span></label>
+      <input type="number" id="minPrice" step="0.01" min="0" placeholder="Leave blank if flexible / unknown">
+
+      <label for="notes">Serial Numbers, Defects &amp; Notes <span class="opt">(optional)</span></label>
+      <textarea id="notes" placeholder="Optional serial/model numbers, included accessories, or known flaws..."></textarea>
+    </details>
 
     <button type="submit" id="submitBtn">Upload Batch to SSEE Intake</button>
     <div class="status" id="statusBox"></div>
@@ -104,6 +124,7 @@
     let tokenClient = null;
     let accessToken = null;
     let userEmail = "";
+    let allocatedPartnerId = "";
 
     const $ = (id) => document.getElementById(id);
 
@@ -113,7 +134,34 @@
       box.textContent = msg;
     }
 
+    function syncBrandFields() {
+      const isKnown = $("brandStatus").value === "KNOWN";
+      $("brandKnownGroup").style.display = isKnown ? "block" : "none";
+      if (!isKnown) $("brandName").value = "";
+      $("itemTitleLabel").innerHTML = isKnown
+        ? 'Model / Item Title <span class="opt">(optional)</span>'
+        : 'Item Description / Type <span class="opt">(optional)</span>';
+      $("itemTitle").placeholder = isKnown
+        ? "e.g. WH-1000XM5 Wireless Headphones"
+        : "e.g. Vintage Brass Articulated Desk Lamp";
+    }
+
+    $("brandStatus").onchange = syncBrandFields;
+
+    async function allocatePartnerId(sub, email) {
+      const prefix = (email ? email.split("@")[0] : "consignor")
+        .replace(/[^a-zA-Z0-9_-]/g, "_")
+        .toLowerCase()
+        .slice(0, 20);
+      const seed = sub || email || String(Date.now());
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(seed));
+      const suffix = Array.from(new Uint8Array(buf)).slice(0, 2)
+        .map((b) => b.toString(16).padStart(2, "0")).join("");
+      return `${prefix}_${suffix}`;
+    }
+
     window.onload = () => {
+      syncBrandFields();
       tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: CONFIG.CLIENT_ID,
         scope: CONFIG.SCOPES,
@@ -135,6 +183,7 @@
         e.preventDefault();
         if (accessToken) google.accounts.oauth2.revoke(accessToken, () => {});
         accessToken = null;
+        allocatedPartnerId = "";
         $("signedOutView").style.display = "block";
         $("signedInView").style.display = "none";
         $("intakeForm").style.display = "none";
@@ -148,10 +197,12 @@
       if (res.ok) {
         const info = await res.json();
         userEmail = info.email || "";
+        allocatedPartnerId = await allocatePartnerId(info.sub, userEmail);
         $("userBadge").textContent = userEmail || "Authenticated";
-        if (!$("partnerId").value && userEmail) {
-          $("partnerId").value = userEmail.split("@")[0].replace(/[^a-zA-Z0-9_-]/g, "_").toLowerCase();
-        }
+        $("partnerBadge").textContent = allocatedPartnerId;
+      } else {
+        allocatedPartnerId = await allocatePartnerId("", "");
+        $("partnerBadge").textContent = allocatedPartnerId;
       }
     }
 
@@ -220,8 +271,18 @@
       btn.disabled = true;
 
       try {
-        const partnerId = $("partnerId").value.trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+        const partnerId = allocatedPartnerId || "consignor_0000";
         const batchId = "BATCH-" + new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14);
+        const brandStatus = $("brandStatus").value || "UNKNOWN";
+        const brandName = brandStatus === "KNOWN" && $("brandName").value.trim()
+          ? $("brandName").value.trim()
+          : null;
+        const rawTitle = $("itemTitle").value.trim();
+        const combinedTitle = brandName
+          ? (rawTitle ? `${brandName} ${rawTitle}` : brandName)
+          : (rawTitle || "Unlabeled Consignment Item");
+        const minPriceRaw = $("minPrice").value.trim();
+        const minPriceNum = minPriceRaw !== "" ? parseFloat(minPriceRaw) : null;
 
         setStatus("info", `Preparing gdrive:ssee/consignment/${partnerId}/${batchId}...`);
         const partnerFolderId = await findOrCreateFolder(partnerId, CONFIG.CONSIGNMENT_ROOT_FOLDER_ID);
@@ -250,9 +311,12 @@
           submitted_at_utc: new Date().toISOString(),
           provenance: "partner_upload",
           item: {
-            title: $("itemTitle").value.trim(),
-            condition: $("condition").value,
-            target_ask_usd: $("targetPrice").value ? parseFloat($("targetPrice").value) : null,
+            brand_status: brandName ? "KNOWN" : "UNKNOWN",
+            brand: brandName,
+            model_or_description: rawTitle || null,
+            title: combinedTitle,
+            condition: $("condition").value || "USED_GOOD",
+            min_target_price_usd: Number.isFinite(minPriceNum) ? minPriceNum : null,
             notes: $("notes").value.trim()
           },
           photos: uploadedFiles
@@ -264,8 +328,9 @@
           "application/json"
         );
 
-        setStatus("ok", `Batch ${batchId} uploaded (${uploadedFiles.length} photos + manifest). Ready for Node 1 ingestion.`);
+        setStatus("ok", `Batch ${batchId} uploaded under ${partnerId} (${uploadedFiles.length} photos + manifest).`);
         $("intakeForm").reset();
+        syncBrandFields();
         $("previews").innerHTML = "";
       } catch (err) {
         setStatus("err", err.message);
