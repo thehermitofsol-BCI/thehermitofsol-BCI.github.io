@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SSEE Terms of Service</title>
+  <style>
+    body{font-family:sans-serif;background:#0d1117;color:#e6edf3;padding:24px;max-width:640px;margin:0 auto;line-height:1.6}
+    h1{font-size:1.5rem;margin-bottom:0.75rem}
+    h2{font-size:1.15rem;margin-top:1.5rem;margin-bottom:0.5rem;color:#f0f6fc}
+    a{color:#58a6ff}
+  </style>
+</head>
+<body>
+  <h1>Sol Savage Enterprise Entity (SSEE) Terms of Service</h1>
+  <p>By signing in with Google and uploading photographs to the Sol Savage Enterprise Entity (SSEE) Consignment Intake Portal, you agree to the following terms:</p>
+
+  <h2>1. Photo Ownership &amp; License</h2>
+  <p>You confirm that you own or are authorized to consign the items depicted and grant SSEE a non-exclusive right to process, enhance, catalog, and publish the submitted images and item descriptions across online marketplaces for evaluation and sale.</p>
+
+  <h2>2. Authorized Use</h2>
+  <p>The intake portal is provided solely for submitting legitimate consignment inventory. Automated scraping, unauthorized bulk uploads, or submission of unlawful content is prohibited.</p>
+
+  <h2>3. Disclaimer</h2>
+  <p>Submission of photographs does not guarantee marketplace acceptance or sale. Consignment terms, pricing, and payouts are governed by separate agreement between the consignor and SSEE.</p>
+
+  <p><a href="/privacy.html">Privacy Policy</a> &middot; Contact: <a href="mailto:thehermitofsol@gmail.com">thehermitofsol@gmail.com</a></p>
+</body>
+</html>
