@@ -308,15 +308,15 @@
         }
         status.textContent = "Uploaded to Google Drive (" + intakeId + ").";
       } catch (err) {
-        status.textContent = "Drive upload failed (" + err.message + ").";
+        status.textContent = "Drive upload failed (" + err.message + "); saved locally.";
+        const blob = new Blob([jsonStr], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = intakeId + ".json";
+        a.click();
       } finally {
         btn.disabled = false;
       }
-      const blob = new Blob([jsonStr], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = intakeId + ".json";
-      a.click();
     });
   </script>
 </body>
