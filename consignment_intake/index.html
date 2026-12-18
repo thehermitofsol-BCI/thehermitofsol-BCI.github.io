@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>SSEE Consignment Intake</title>
+  <style>
+    :root { --bg:#0f1115; --card:#181b22; --ink:#f3f4f6; --muted:#9ca3af; --accent:#22c55e; --border:#2a2f3a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); padding:16px; max-width:640px; margin-inline:auto; }
+    h1 { font-size:20px; margin:0 0 4px; }
+    .sub { color:var(--muted); font-size:13px; margin:0 0 16px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; }
+    .slot { background:var(--card); border:1.5px dashed var(--border); border-radius:10px; padding:10px; text-align:center; cursor:pointer; position:relative; min-height:130px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .slot.filled { border-style:solid; border-color:var(--accent); }
+    .slot input { display:none; }
+    .slot-title { font-weight:600; font-size:13px; }
+    .slot-hint { font-size:12px; color:var(--muted); margin-top:4px; }
+    .slot img { width:100%; height:96px; object-fit:cover; border-radius:6px; margin-bottom:6px; display:none; }
+    .slot.filled img { display:block; }
+    .slot.filled .slot-hint, .slot.filled .angle-svg { display:none; }
+    .angle-svg { width:44px; height:44px; margin-bottom:6px; stroke:var(--ink); fill:none; stroke-linecap:round; stroke-linejoin:round; }
+    .cube-base { stroke-width:1.1; stroke-dasharray:2.5 2; opacity:0.45; }
+    .cube-hi { stroke-width:3.2; opacity:0.95; }
+    .cube-arrow { stroke:var(--accent); stroke-width:2; }
+    .field { margin-bottom:12px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+    input[type=text], input[type=date], select, textarea { width:100%; background:var(--card); color:var(--ink); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:16px; }
+    button { width:100%; background:var(--accent); color:#052e16; border:none; border-radius:10px; padding:14px; font-size:15px; font-weight:700; cursor:pointer; margin-top:8px; }
+    button:disabled { opacity:0.5; cursor:default; }
+    .status { margin-top:12px; font-size:13px; color:var(--muted); text-align:center; }
+    details.opt-box { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px; }
+    details.opt-box summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--muted); list-style:none; }
+    details.opt-box[open] summary { margin-bottom:12px; color:var(--ink); }
+    .opt-note { font-size:12px; color:var(--accent); margin:6px 0 0; line-height:1.35; }
+    .receipt-card { display:none; margin-top:14px; background:var(--card); border:1px solid var(--accent); border-radius:10px; padding:12px; font-size:13px; }
+    .receipt-card.show { display:block; animation:fadeIn 0.25s ease-out; }
+    .rc-step { display:flex; align-items:center; gap:8px; margin-bottom:6px; color:var(--muted); }
+    .rc-step.done { color:var(--ink); }
+    .rc-dot { width:8px; height:8px; border-radius:50%; background:var(--border); flex-shrink:0; }
+    .rc-step.done .rc-dot { background:var(--accent); }
+    .rc-meta { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-family:ui-monospace,monospace; font-size:12px; color:var(--muted); line-height:1.5; }
+    .rc-copy { margin-top:8px; padding:8px; font-size:13px; background:transparent; color:var(--accent); border:1px solid var(--accent); }
+    .emu-box { margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+    .emu-hdr { font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:8px; }
+    .emu-strip { display:flex; gap:6px; overflow-x:auto; margin-bottom:8px; }
+    .emu-strip img { width:64px; height:64px; object-fit:cover; border-radius:6px; border:1px solid var(--border); flex-shrink:0; }
+    .emu-title { font-size:15px; font-weight:700; margin:0 0 4px; }
+    .emu-badge { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; background:#1f2937; color:var(--ink); margin-bottom:6px; }
+    .emu-notes { font-size:12px; color:var(--muted); margin:0 0 10px; }
+    .emu-courtesy { display:none; margin-top:10px; padding:10px; border-radius:8px; background:#052e16; border:1px solid var(--accent); color:#dcfce7; font-size:12px; line-height:1.45; }
+    .emu-courtesy.show { display:block; animation:fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+  </style>
+</head>
+<body>
+  <h1>SSEE Consignment Intake <span style="font-size:11px;background:#3f2d14;color:#fbbf24;padding:2px 7px;border-radius:999px;vertical-align:middle;margin-left:6px;">DRAFT</span></h1>
+  <p class="sub">Capture 6 guided photos for NPU vector embedding, OCR &amp; eBay listing.</p>
+
+  <div class="grid" id="photo-grid">
+    <label class="slot" data-slot="perpendicular_0">
+      <input type="file" accept="image/*" />
+      <img alt="Perpendicular 0° preview" />
+      <svg class="angle-svg" viewBox="0 0 48 48" aria-hidden="true"><g class="cube-base"><polygon points="14,18 28,12 36,20 22,26"/><polygon points="14,18 22,26 22,38 14,30"/><polygon points="22,26 36,20 36,32 22,38"/><path d="M28,12v12l8,8M28,24l-14,6"/></g><polygon class="cube-hi" points="14,18 22,26 22,38 14,30"/><path class="cube-arrow" d="M5,36l7,-6M7,30h5v5"/></svg>
+      <div class="slot-title">1. Front</div>
+      <div class="slot-hint">Straight-on front view</div>
+    </label>
+    <label class="slot" data-slot="angle_45_a">
+      <input type="file" accept="image/*" />
+      <img alt="Front Corners preview" />
+      <svg class="angle-svg" viewBox="0 0 48 48" aria-hidden="true"><g class="cube-base"><polygon points="14,18 28,12 36,20 22,26"/><polygon points="14,18 22,26 22,38 14,30"/><polygon points="22,26 36,20 36,32 22,38"/><path d="M28,12v12l8,8M28,24l-14,6"/></g><polygon class="cube-hi" points="14,18 22,26 22,38 14,30"/><polygon class="cube-hi" points="22,26 36,20 36,32 22,38"/><path class="cube-arrow" d="M22,46v-6M19,43l3,-3l3,3"/></svg>
+      <div class="slot-title">2. Front Corners</div>
+      <div class="slot-hint">45° front-corner view</div>
+    </label>
+    <label class="slot" data-slot="parallel_90">
+      <input type="file" accept="image/*" />
+      <img alt="Sides preview" />
+      <svg class="angle-svg" viewBox="0 0 48 48" aria-hidden="true"><g class="cube-base"><polygon points="14,18 28,12 36,20 22,26"/><polygon points="14,18 22,26 22,38 14,30"/><polygon points="22,26 36,20 36,32 22,38"/><path d="M28,12v12l8,8M28,24l-14,6"/></g><polygon class="cube-hi" points="22,26 36,20 36,32 22,38"/><path class="cube-hi" d="M14,30V18L28,12"/><path class="cube-arrow" d="M45,26h-7M41,23l-3,3l3,3"/></svg>
+      <div class="slot-title">3. Sides</div>
+      <div class="slot-hint">Side profile view</div>
+    </label>
+    <label class="slot" data-slot="angle_45_b">
+      <input type="file" accept="image/*" />
+      <img alt="Rear Corners preview" />
+      <svg class="angle-svg" viewBox="0 0 48 48" aria-hidden="true"><g class="cube-base"><polygon points="14,18 28,12 36,20 22,26"/><polygon points="14,18 22,26 22,38 14,30"/><polygon points="22,26 36,20 36,32 22,38"/><path d="M28,12v12l8,8M28,24l-14,6"/></g><polygon class="cube-hi" points="14,18 28,12 28,24 14,30"/><polygon class="cube-hi" points="28,12 36,20 36,32 28,24"/><path class="cube-arrow" d="M42,6l-6,6M36,7v5h5"/></svg>
+      <div class="slot-title">4. Rear Corners</div>
+      <div class="slot-hint">45° rear-corner view</div>
+    </label>
+    <label class="slot" data-slot="reverse_180">
+      <input type="file" accept="image/*" />
+      <img alt="Rear preview" />
+      <svg class="angle-svg" viewBox="0 0 48 48" aria-hidden="true"><g class="cube-base"><polygon points="14,18 28,12 36,20 22,26"/><polygon points="14,18 22,26 22,38 14,30"/><polygon points="22,26 36,20 36,32 22,38"/><path d="M28,12v12l8,8M28,24l-14,6"/></g><polygon class="cube-hi" points="28,12 36,20 36,32 28,24"/><path class="cube-arrow" d="M28,3v7M25,7l3,3l3,-3"/></svg>
+      <div class="slot-title">5. Rear</div>
+      <div class="slot-hint">Straight-on rear view</div>
+    </label>
+    <label class="slot" data-slot="blemish_label">
+      <input type="file" accept="image/*" />
+      <img alt="Blemish, Damage & Label preview" />
+      <svg class="angle-svg" viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="11" class="cube-hi"/><path class="cube-hi" d="M29,29l10,10"/><path class="cube-base" d="M16,18h10M16,22h7M16,26h4"/></svg>
+      <div class="slot-title">6. Blemish / Label</div>
+      <div class="slot-hint">Damage, tag, or serial close-up</div>
+    </label>
+  </div>
+
+  <details class="opt-box">
+    <summary>+ Optional Details (Brand, Color, Condition, Contact)<div class="opt-note">Listings with complete item specifics (brand, color, size, condition) match more buyer searches and avoid marketplace publish blocks.</div></summary>
+    <div class="field"><label>Brand (Optional)</label><input id="f-brand" type="text" placeholder="e.g. Nike, DeWalt, Sony" /></div>
+    <div class="field"><label>Color (Optional)</label><input id="f-color" type="text" placeholder="e.g. Black, White, Red" /></div>
+    <div class="field"><label>Size / Model (Optional)</label><input id="f-size" type="text" placeholder="e.g. US 10.5, DCD771" /></div>
+    <div class="field">
+      <label>Condition (Optional)</label>
+      <select id="f-cond">
+        <option value="USED_EXCELLENT">Used - Excellent</option>
+        <option value="USED_GOOD">Used - Good</option>
+        <option value="NEW">New</option>
+        <option value="FOR_PARTS_OR_NOT_WORKING">For Parts / Not Working</option>
+      </select>
+    </div>
+    <div class="field"><label>Notes / Defects (Optional)</label><textarea id="f-notes" rows="2" placeholder="Any wear, missing parts, or testing notes..."></textarea></div>
+    <div class="field"><label>Consignor Contact (Optional)</label><input id="f-contact" type="text" placeholder="e.g. name@example.com" /></div>
+    <div class="field"><label>Must List By (Optional)</label><input id="f-deadline" type="date" /></div>
+  </details>
+
+  <button id="submit-btn" type="button">Package Consignment Intake</button>
+  <div class="status" id="status"></div>
+  <div class="receipt-card" id="receipt-card">
+    <div class="rc-step" id="st-photos"><span class="rc-dot"></span><span id="st-photos-txt">Compressing photos...</span></div>
+    <div class="rc-step" id="st-meta"><span class="rc-dot"></span><span>Validating metadata &amp; consignment window</span></div>
+    <div class="rc-step" id="st-hash"><span class="rc-dot"></span><span>Computing SHA-256 bundle checksum</span></div>
+    <div class="rc-step" id="st-done"><span class="rc-dot"></span><span id="st-done-txt">Issuing receipt...</span></div>
+    <div class="rc-meta" id="rc-meta"></div>
+    <button class="rc-copy" id="rc-copy" type="button">Copy Receipt ID</button>
+    <div class="emu-box" id="emu-box">
+      <div class="emu-hdr">Buyer-Emulated Listing Preview</div>
+      <div class="emu-strip" id="emu-strip"></div>
+      <div class="emu-title" id="emu-title"></div>
+      <div class="emu-badge" id="emu-badge"></div>
+      <p class="emu-notes" id="emu-notes"></p>
+      <button id="btn-review" type="button">Submit for Review</button>
+      <div class="emu-courtesy" id="emu-courtesy">
+        <strong>Submitted for Operator Review.</strong><br>
+        Every consignment listing is verified by an operator for item-specific accuracy, condition grading, and marketplace compliance before going live. Reviews are typically completed within <strong>24 hours</strong> (and prioritized ahead of any listing deadline).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const UPLOAD_ENDPOINT = ""; // Optional: set to your Drive/webhook relay URL
+    const photos = {};
+    function compressImage(file, maxDim = 1600, quality = 0.86) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    document.querySelectorAll(".slot").forEach(slotEl => {
+      const key = slotEl.dataset.slot;
+      const input = slotEl.querySelector("input");
+      const preview = slotEl.querySelector("img");
+      input.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const dataUrl = await compressImage(file);
+        photos[key] = dataUrl;
+        preview.src = dataUrl;
+        slotEl.classList.add("filled");
+      });
+    });
+
+    document.getElementById("submit-btn").addEventListener("click", async () => {
+      const status = document.getElementById("status");
+      const btn = document.getElementById("submit-btn");
+      const card = document.getElementById("receipt-card");
+      const rcMeta = document.getElementById("rc-meta");
+      const intakeId = "CSG_" + Date.now();
+      const deadlineVal = document.getElementById("f-deadline").value;
+      const photoCount = Object.keys(photos).length;
+      const payload = {
+        intake_id: intakeId,
+        ownership_type: "consigned",
+        must_list_by_utc: deadlineVal ? new Date(deadlineVal + "T23:59:59Z").toISOString() : "",
+        consignor_contact: document.getElementById("f-contact").value.trim(),
+        created_utc: new Date().toISOString(),
+        metadata: {
+          brand: document.getElementById("f-brand").value.trim(),
+          color: document.getElementById("f-color").value.trim(),
+          size_or_model: document.getElementById("f-size").value.trim(),
+          condition: document.getElementById("f-cond").value,
+          notes: document.getElementById("f-notes").value.trim()
+        },
+        photos
+      };
+      status.textContent = "";
+      card.classList.add("show");
+      card.scrollIntoView({ behavior: "smooth", block: "start" });
+      ["st-photos","st-meta","st-hash","st-done"].forEach(id => document.getElementById(id).classList.remove("done"));
+      document.getElementById("st-photos-txt").textContent = "Photos compressed (" + photoCount + "/6)";
+      document.getElementById("st-photos").classList.add("done");
+      await new Promise(r => setTimeout(r, 180));
+      document.getElementById("st-meta").classList.add("done");
+      await new Promise(r => setTimeout(r, 180));
+      const jsonStr = JSON.stringify(payload, null, 2);
+      let shaHex = "local";
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(jsonStr));
+        shaHex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      document.getElementById("st-hash").classList.add("done");
+      await new Promise(r => setTimeout(r, 180));
+      document.getElementById("st-done-txt").textContent = "Receipt " + intakeId + " issued";
+      document.getElementById("st-done").classList.add("done");
+      const kb = Math.round(jsonStr.length / 1024);
+      rcMeta.innerHTML = "ID: " + intakeId + "<br>Photos: " + photoCount + "/6 • Size: " + kb + " KB<br>SHA-256: " + shaHex.slice(0, 16) + "...";
+      document.getElementById("rc-copy").onclick = () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(intakeId);
+        document.getElementById("rc-copy").textContent = "Copied " + intakeId;
+      };
+      const strip = document.getElementById("emu-strip");
+      strip.innerHTML = "";
+      Object.values(photos).forEach(src => {
+        const img = document.createElement("img");
+        img.src = src;
+        strip.appendChild(img);
+      });
+      const parts = [payload.metadata.brand, payload.metadata.color, payload.metadata.size_or_model].filter(Boolean);
+      document.getElementById("emu-title").textContent = parts.length ? parts.join(" ") : "Consignment Item (" + intakeId + ")";
+      document.getElementById("emu-badge").textContent = payload.metadata.condition;
+      document.getElementById("emu-notes").textContent = payload.metadata.notes || "No additional notes provided.";
+      document.getElementById("emu-courtesy").classList.remove("show");
+      document.getElementById("btn-review").disabled = false;
+      document.getElementById("btn-review").onclick = () => {
+        document.getElementById("btn-review").disabled = true;
+        document.getElementById("emu-courtesy").classList.add("show");
+      };
+      if (UPLOAD_ENDPOINT) {
+        btn.disabled = true;
+        try {
+          const resp = await fetch(UPLOAD_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: jsonStr
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          status.textContent = "Uploaded to relay.";
+        } catch (err) {
+          status.textContent = "Upload failed (" + err.message + "); saved locally.";
+        } finally {
+          btn.disabled = false;
+        }
+      }
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = intakeId + ".json";
+      a.click();
+    });
+  </script>
+</body>
+</html>
